@@ -1,0 +1,125 @@
+<div class="min-h-screen bg-gradient-to-br from-orange-50 to-orange-100 p-4">
+  <div class="max-w-7xl mx-auto space-y-6">
+    <!-- Main Scoreboard Display -->
+    <div class="card bg-black text-white p-8 shadow-2xl border-4 border-orange-500">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 items-center">
+        <!-- Home Team -->
+        <div class="text-center space-y-4">
+          <h2 class="text-2xl font-bold text-orange-400">LOCAL</h2>
+          <div class="text-8xl font-mono font-bold text-white">
+            {{ gameState.homeScore.toString().padStart(3, "0") }}
+          </div>
+          <div class="flex justify-center items-center gap-2">
+            <span class="text-orange-300">FALTAS:</span>
+            <span class="badge destructive text-lg px-3 py-1">
+              {{ gameState.homeFouls }}
+            </span>
+          </div>
+        </div>
+
+        <!-- Center - Time and Quarter -->
+        <div class="text-center space-y-6">
+          <div class="space-y-2">
+            <div class="text-orange-400 text-xl font-semibold">CUARTO</div>
+            <div class="text-6xl font-bold text-white">{{ gameState.quarter }}</div>
+          </div>
+          <div class="space-y-2">
+            <div class="text-orange-400 text-xl font-semibold">TIEMPO</div>
+            <div 
+              class="text-6xl font-mono font-bold" 
+              [class.text-red-400]="gameState.timeLeft <= 60" 
+              [class.animate-pulse]="gameState.timeLeft <= 60"
+              [class.text-white]="gameState.timeLeft > 60">
+              {{ formatTime(gameState.timeLeft) }}
+            </div>
+          </div>
+          <div class="flex justify-center">
+            <span class="badge" [class.default]="gameState.isRunning" [class.secondary]="!gameState.isRunning" class="text-lg px-4 py-2">
+              {{ gameState.isRunning ? "EN JUEGO" : "PAUSADO" }}
+            </span>
+          </div>
+        </div>
+
+        <!-- Away Team -->
+        <div class="text-center space-y-4">
+          <h2 class="text-2xl font-bold text-orange-400">VISITANTE</h2>
+          <div class="text-8xl font-mono font-bold text-white">
+            {{ gameState.awayScore.toString().padStart(3, "0") }}
+          </div>
+          <div class="flex justify-center items-center gap-2">
+            <span class="text-orange-300">FALTAS:</span>
+            <span class="badge destructive text-lg px-3 py-1">
+              {{ gameState.awayFouls }}
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Control Panel -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <!-- Timer Controls -->
+      <div class="card p-6 bg-white shadow-lg border-2 border-orange-200">
+        <h3 class="text-xl font-bold text-gray-800 mb-4 text-center">Control de Tiempo</h3>
+        <div class="flex justify-center gap-4 mb-4">
+          <button (click)="toggleTimer()" class="btn bg-green-600 hover:bg-green-700 text-white">
+            {{ gameState.isRunning ? '⏸' : '▶' }}
+            {{ gameState.isRunning ? "Pausar" : "Iniciar" }}
+          </button>
+          <button 
+            (click)="resetTimer()" 
+            class="btn border-orange-500 text-orange-600 hover:bg-orange-50 bg-transparent">
+            ↻ Reiniciar Tiempo YA
+          </button>
+        </div>
+        <div class="flex justify-center gap-4">
+          <button 
+            (click)="nextQuarter()" 
+            [disabled]="gameState.quarter >= 4"
+            class="btn bg-blue-600 hover:bg-blue-700 text-white">
+            Siguiente Cuarto
+          </button>
+          <button (click)="resetGame()" class="btn destructive">
+            Reiniciar Juego
+          </button>
+        </div>
+      </div>
+
+      <!-- Score Controls -->
+      <div class="card p-6 bg-white shadow-lg border-2 border-orange-200">
+        <h3 class="text-xl font-bold text-gray-800 mb-4 text-center">Control de Puntuación</h3>
+        <div class="grid grid-cols-2 gap-6">
+          <!-- Home Team Controls -->
+          <div class="space-y-3">
+            <h4 class="font-semibold text-center text-orange-600">LOCAL</h4>
+            <div class="grid grid-cols-2 gap-2">
+              <button (click)="addScore('home', 1)" class="btn bg-orange-500 hover:bg-orange-600">+1</button>
+              <button (click)="addScore('home', 2)" class="btn bg-orange-500 hover:bg-orange-600">+2</button>
+              <button (click)="addScore('home', 3)" class="btn bg-orange-500 hover:bg-orange-600">+3</button>
+              <button (click)="addScore('home', -1)" class="btn border-red-500 text-red-600">-1</button>
+            </div>
+            <div class="flex gap-2">
+              <button (click)="addFoul('home')" class="btn destructive flex-1">+ Falta</button>
+              <button (click)="subtractFoul('home')" class="btn border-red-500 text-red-600">-</button>
+            </div>
+          </div>
+
+          <!-- Away Team Controls -->
+          <div class="space-y-3">
+            <h4 class="font-semibold text-center text-blue-600">VISITANTE</h4>
+            <div class="grid grid-cols-2 gap-2">
+              <button (click)="addScore('away', 1)" class="btn bg-blue-500 hover:bg-blue-600">+1</button>
+              <button (click)="addScore('away', 2)" class="btn bg-blue-500 hover:bg-blue-600">+2</button>
+              <button (click)="addScore('away', 3)" class="btn bg-blue-500 hover:bg-blue-600">+3</button>
+              <button (click)="addScore('away', -1)" class="btn border-red-500 text-red-600">-1</button>
+            </div>
+            <div class="flex gap-2">
+              <button (click)="addFoul('away')" class="btn destructive flex-1">+ Falta</button>
+              <button (click)="subtractFoul('away')" class="btn border-red-500 text-red-600">-</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
